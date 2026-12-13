@@ -180,6 +180,45 @@ This platform is built for **educational and research purposes only** as part of
 - Rohan Rao — [NIFTY-50 Stock Market Data](https://www.kaggle.com/datasets/rohanrao/nifty50-stock-market-data) (Kaggle)
 - Stoic Static — [India Stock Data NSE 1990–2020](https://www.kaggle.com/datasets/stoicstatic/india-stock-data-nse-1990-2020) (Kaggle)
 
+## Is the Stock Predictor any good? (overfitting and baseline check)
+
+Checked on the real Kaggle data, 10 NIFTY-50 stocks, chronological 80/20 split, the models exactly as in `utils/models.py`
+(next-day close from price/indicator features). The bar is the **naive forecast** "tomorrow's close = today's close".
+
+| Stock | Naive MAE | Linear Reg MAE | XGBoost MAE | XGBoost R² train / test | Dir. acc. LR / XGB / always-up |
+|---|---|---|---|---|---|
+| HDFCBANK | 17.98 | 19.76 | 28.02 | 0.999 / 0.987 | 53.1 / 49.9 / 51.1 |
+| RELIANCE | 20.45 | 22.61 | 30.29 | 0.999 / 0.983 | 50.8 / 48.4 / 52.2 |
+| TCS | 31.44 | 35.70 | 133.84 | 0.999 / 0.735 | 53.3 / 53.1 / 52.3 |
+| INFY | 12.09 | 24.94 | 127.05 | 0.997 / 0.456 | 49.5 / 53.4 / 54.3 |
+| ITC | 2.80 | 4.81 | 3.51 | 1.000 / 0.987 | 51.9 / 51.0 / 47.0 |
+| SBIN | 4.71 | 15.50 | 7.16 | 0.999 / 0.963 | 48.8 / 50.4 / 49.6 |
+| LT | 15.86 | 18.01 | 17.36 | 0.997 / 0.986 | 52.1 / 50.2 / 48.9 |
+| MARUTI | 96.95 | 107.13 | 404.75 | 1.000 / 0.747 | 50.2 / 50.3 / 48.2 |
+| ASIANPAINT | 19.43 | 23.15 | 42.08 | 1.000 / 0.981 | 49.0 / 52.9 / 50.2 |
+| TITAN | 14.38 | 17.92 | 18.26 | 0.999 / 0.990 | 46.5 / 50.2 / 52.8 |
+| **Mean** | **23.6** | **29.0** | **81.2** | **0.999 / 0.881** | **50.5 / 51.0 / 50.7** |
+
+What this means:
+* **Overfitting:** XGBoost fits its training data almost perfectly (R² 0.999) but is much worse out of sample. Trees cannot
+  predict prices above the range they were trained on, so strongly trending stocks (TCS, INFY, MARUTI) fail badly.
+* **No skill over the baseline:** neither model beats "tomorrow = today" on MAE for any of the 10 stocks, and direction is
+  a coin flip (about 51%, the same as always guessing "up"). A high R² on a price *level* is not evidence of skill:
+  the naive forecast scores 0.98+ too.
+* So the predictor is an **illustration of the modelling and SHAP workflow, not a trading signal**. The app now shows a
+  "Skill check" banner after every training run that compares the models with the naive forecast and says so when they lose.
+* Predicting returns instead of price levels would remove the extrapolation failure, but a daily-direction edge is not
+  something this feature set provides; do not expect one.
+
 ## License
 
 Released under the [MIT License](LICENSE).
+
+## Running in production
+
+```bash
+docker build -t nifty-platform .
+docker run -p 8501:8501 -v /path/to/data:/app/data nifty-platform     # data is mounted, never baked into the image
+```
+Health check: `/_stcore/health`. Tests (`pytest tests`) run the whole app headlessly on synthetic data, so every page and the
+"Train Models" button are exercised in CI, plus a container smoke test.

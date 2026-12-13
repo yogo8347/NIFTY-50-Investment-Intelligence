@@ -253,6 +253,10 @@ def render(nifty_stocks, scrip_symbols, scrip_path, data_loaded):
 
     # ── Metrics ───────────────────────────────────────────────────────────────
     st.markdown("### 📊 Model Performance")
+    from utils.models import skill_verdict
+    beats, verdict = skill_verdict(y_test, prev_close_test, {"Linear Regression": lr_pred, "XGBoost": xgb_pred})
+    (st.success if all(beats.values()) else st.warning)(
+        f"**Skill check:** {verdict}")
     c1, c2, c3, c4, c5, c6, c7, c8 = st.columns(8)
     c1.metric("LR — MAE",     f"₹{lr_metrics['MAE']:.2f}")
     c2.metric("LR — RMSE",    f"₹{lr_metrics['RMSE']:.2f}")
