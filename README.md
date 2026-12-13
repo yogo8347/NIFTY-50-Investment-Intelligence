@@ -158,10 +158,13 @@ See `requirements.txt`. Key libraries:
 
 | Module | Highlight |
 |---|---|
-| Stock Predictor | HDFCBANK test set (2017-06 to 2021-04): Linear Regression R² 0.9905, XGBoost R² 0.9853, directional accuracy about 51-53%. Walk-forward CV (32 folds): Linear Regression R² 0.84, XGBoost R² 0.25. High R² on price levels mostly reflects the price trend; direction is barely better than a coin flip |
-| Portfolio | Balanced portfolio Sharpe Ratio: ~1.05 |
-| Backtest | ₹1L → ₹4.19 Cr (Balanced, ₹4,18,98,049) vs ₹8.9 lakh (NIFTY 50 benchmark, ₹8,92,848; 13.1% annual return, 23.0% volatility). Portfolio weights are optimised on the same 2000-2021 window that is then back-tested, so this is an in-sample result, not a forecast |
+| Stock Predictor | HDFCBANK test set (2017-06 to 2021-04): Linear Regression R² 0.9905, XGBoost R² about 0.985-0.987 (varies slightly by library version), directional accuracy about 50-53%. Walk-forward CV (32 folds): Linear Regression R² 0.84, XGBoost R² about 0.23-0.25. High R² on price levels mostly reflects the price trend; direction is barely better than a coin flip. The bootstrap 80% prediction band covers only about 38% of actual prices, so the intervals are overconfident |
+| Portfolio | Balanced portfolio Sharpe Ratio: about 1.05-1.06 in the back-test (Monte Carlo portfolio: Sharpe about 0.70, return 20.3%, volatility 20.4%) |
+| Backtest | ₹1L → about ₹4.4 Cr (Balanced) vs ₹8.9 lakh (NIFTY 50 benchmark, ₹8,92,848; 13.1% annual return, 23.0% volatility, Sharpe 0.31). Portfolio weights are optimised on the same 2000-2021 window that is then back-tested, so this is an in-sample result, not a forecast |
 | Risk | Best Sharpe: SHREECEM (0.827) |
+| Market regimes | Bull 60.6% / Bear 24.1% / High-volatility 15.3% of days (annualised return +33.7% / -28.2% / +6.8%) |
+| Beta vs NIFTY 50 | 49 stocks: 19 defensive (β < 0.8), 25 market-neutral (0.8-1.2), 5 aggressive (> 1.2); highest JSWSTEEL 1.29, lowest NESTLEIND 0.43 |
+| VIX vs NIFTY 50 | correlation between daily NIFTY returns and daily VIX changes: -0.55 (fear gauge rises when the market falls) |
 | Anomaly | 123 of 7,510 NIFTY 50 index days (1.6%) flagged as anomalous (|Z| > 3σ) |
 
 ---
