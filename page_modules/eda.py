@@ -127,8 +127,8 @@ def render(nifty_df, nifty_stocks, nifty50_index, india_vix, nifty_bank, data_lo
             st.plotly_chart(fig, use_container_width=True)
 
             corr_stack = corr_mat.where(np.triu(np.ones(corr_mat.shape), k=1).astype(bool)).stack()
-            corr_stack = corr_stack.reset_index()
-            corr_stack.columns = ['Stock A', 'Stock B', 'Correlation']
+            # Both index levels are named 'Symbol' (the pivot's column axis), so name them before reset_index.
+            corr_stack = corr_stack.rename_axis(['Stock A', 'Stock B']).reset_index(name='Correlation')
             col1, col2 = st.columns(2)
             with col1:
                 st.markdown("**Most Correlated Pairs**")
