@@ -12,6 +12,7 @@ import plotly.express as px
 from plotly.subplots import make_subplots
 import streamlit as st
 import os
+from utils.data_loader import parse_dates
 
 try:
     from ta.momentum import RSIIndicator
@@ -118,7 +119,7 @@ def _load_scrip_stock(scrip_path: str, symbol: str):
         df.columns = df.columns.str.strip()
         if "Date" not in df.columns or "Close" not in df.columns:
             return None
-        df["Date"] = pd.to_datetime(df["Date"], dayfirst=True, errors="coerce")
+        df["Date"] = parse_dates(df["Date"])
         df = df.dropna(subset=["Date"])
         if "Series" in df.columns:
             df = df[df["Series"] == "EQ"]
