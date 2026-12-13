@@ -58,6 +58,8 @@ def load_stock_folder(folder_path, max_files=None):
             df['Date'] = pd.to_datetime(df['Date'])
             if 'Series' in df.columns:
                 df = df[df['Series'] == 'EQ']
+            if df.empty:  # header-only files (e.g. INFRATEL.csv) would turn Close into text
+                continue
             if 'Trades' in df.columns:
                 df['Trades'] = df['Trades'].fillna(df['Trades'].median())
             df = df.sort_values('Date').reset_index(drop=True)
