@@ -4,7 +4,7 @@ import plotly.express as px
 from plotly.subplots import make_subplots
 import pandas as pd
 import numpy as np
-from utils.portfolio import run_monte_carlo, optimize_portfolio, backtest_portfolio, RISK_FREE_RATE
+from utils.portfolio import run_monte_carlo, optimize_portfolio, backtest_portfolio
 from utils.data_loader import SECTOR_MAP
 
 
@@ -50,16 +50,16 @@ def render(nifty_df, nifty_stocks, nifty50_index, data_loaded):
             returns_matrix = price_pivot.pct_change().dropna(how='all')
             dense = returns_matrix.dropna(thresh=int(0.6 * len(returns_matrix)), axis=1).fillna(0)
 
-            sim_df, sym_list = run_monte_carlo(dense, n_sims)
+            sim_df, sym_list = run_monte_carlo(dense, n_sims, risk_free)
 
-            opt_con = optimize_portfolio(dense, 'min_vol')
-            opt_bal = optimize_portfolio(dense, 'max_sharpe')
-            opt_agg = optimize_portfolio(dense, 'max_return')
+            opt_con = optimize_portfolio(dense, 'min_vol', risk_free)
+            opt_bal = optimize_portfolio(dense, 'max_sharpe', risk_free)
+            opt_agg = optimize_portfolio(dense, 'max_return', risk_free)
 
             st.session_state['portfolio_data'] = {
                 'sim_df': sim_df, 'sym_list': sym_list, 'dense': dense,
                 'opt_con': opt_con, 'opt_bal': opt_bal, 'opt_agg': opt_agg,
-                'initial_inv': initial_inv,
+                'initial_inv': initial_inv, 'risk_free': risk_free,
             }
             st.session_state['nifty50_index_bt'] = nifty50_index
 
@@ -72,6 +72,7 @@ def render(nifty_df, nifty_stocks, nifty50_index, data_loaded):
     dense = data['dense']
     opt_con, opt_bal, opt_agg = data['opt_con'], data['opt_bal'], data['opt_agg']
     initial_inv = data['initial_inv']
+    risk_free = data['risk_free']
 
     # ── Efficient Frontier ────────────────────────────────────────────────────
     st.markdown("## Efficient Frontier")
@@ -146,7 +147,7 @@ def render(nifty_df, nifty_stocks, nifty50_index, data_loaded):
     bt_summaries = []
     for p, label, color in bt_styles:
         nav, dd, ann_ret, ann_vol, sharpe, max_dd = backtest_portfolio(
-            dense, np.array(p['Weights']), p['Symbols'], initial_inv)
+            dense, np.array(p['Weights']), p['Symbols'], initial_inv, risk_free)
         fig_bt.add_trace(go.Scatter(x=nav.index, y=nav.values, name=label,
                                      line=dict(color=color, width=2)))
         bt_summaries.append({'Profile': label, 'Final Value': f"₹{nav.iloc[-1]:,.0f}",
