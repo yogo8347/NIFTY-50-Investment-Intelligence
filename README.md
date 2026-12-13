@@ -32,6 +32,8 @@ data/
 └── nse_scrip/      ← 1,756 NSE stock CSVs (optional, for extended predictor)
 ```
 
+The `data/` folder sits next to `nifty_platform.py` and is what the app uses by default. To keep the data elsewhere, set `NIFTY_DATA_PATH`, `NIFTY_INDEX_PATH` and `NIFTY_SCRIP_PATH`, or type the folders into the app's sidebar.
+
 ---
 
 ## 🗂️ Repository Structure

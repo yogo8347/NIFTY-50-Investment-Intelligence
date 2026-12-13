@@ -15,3 +15,6 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local datasets (download from Kaggle, see README)
+data/

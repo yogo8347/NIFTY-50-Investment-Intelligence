@@ -15,9 +15,13 @@ st.set_page_config(
 )
 
 # ── Default paths ──────────────────────────────────────────────────────────────
-_DEFAULT_DATA_PATH   = r"C:\Users\yojit\Desktop\nifty_streamlit_app\nifty_app\data\nifty50"
-_DEFAULT_INDEX_PATH  = r"C:\Users\yojit\Desktop\nifty_streamlit_app\nifty_app\data\index"
-_DEFAULT_SCRIP_PATH  = r"C:\Users\yojit\Desktop\nifty_streamlit_app\nifty_app\data\nse_scrip"
+# Relative to this file (see "Data" in the README), so the app runs on any machine.
+# Override with NIFTY_DATA_PATH / NIFTY_INDEX_PATH / NIFTY_SCRIP_PATH, or type a
+# different folder into the sidebar.
+_BASE_DIR            = os.path.dirname(os.path.abspath(__file__))
+_DEFAULT_DATA_PATH   = os.environ.get("NIFTY_DATA_PATH",  os.path.join(_BASE_DIR, "data", "nifty50"))
+_DEFAULT_INDEX_PATH  = os.environ.get("NIFTY_INDEX_PATH", os.path.join(_BASE_DIR, "data", "index"))
+_DEFAULT_SCRIP_PATH  = os.environ.get("NIFTY_SCRIP_PATH", os.path.join(_BASE_DIR, "data", "nse_scrip"))
 
 # ── Theme ─────────────────────────────────────────────────────────────────────
 st.markdown("""
