@@ -156,9 +156,9 @@ See `requirements.txt`. Key libraries:
 
 | Module | Highlight |
 |---|---|
-| Stock Predictor | XGBoost R² > 0.99 on HDFCBANK test set |
+| Stock Predictor | HDFCBANK test set (2017-06 to 2021-04): Linear Regression R² 0.9905, XGBoost R² 0.9853, directional accuracy about 51-53%. Walk-forward CV (32 folds): Linear Regression R² 0.84, XGBoost R² 0.25. High R² on price levels mostly reflects the price trend; direction is barely better than a coin flip |
 | Portfolio | Balanced portfolio Sharpe Ratio: ~1.05 |
-| Backtest | ₹1L → ₹4.19 Cr (Balanced) vs ₹1.16 Cr (NIFTY 50 benchmark) |
+| Backtest | ₹1L → ₹4.19 Cr (Balanced, ₹4,18,98,049) vs ₹11.6 lakh (NIFTY 50 benchmark, ₹11,61,620). Portfolio weights are optimised on the same 2000-2021 window that is then back-tested, so this is an in-sample result, not a forecast |
 | Risk | Best Sharpe: SHREECEM (0.827) |
 | Anomaly | 36 trading days flagged as anomalous (|Z| > 3σ) |
 
