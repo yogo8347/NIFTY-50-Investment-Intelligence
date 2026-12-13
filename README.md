@@ -179,3 +179,7 @@ This platform is built for **educational and research purposes only** as part of
 
 - Rohan Rao — [NIFTY-50 Stock Market Data](https://www.kaggle.com/datasets/rohanrao/nifty50-stock-market-data) (Kaggle)
 - Stoic Static — [India Stock Data NSE 1990–2020](https://www.kaggle.com/datasets/stoicstatic/india-stock-data-nse-1990-2020) (Kaggle)
+
+## License
+
+Released under the [MIT License](LICENSE).
