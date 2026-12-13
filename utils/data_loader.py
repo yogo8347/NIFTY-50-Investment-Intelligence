@@ -80,13 +80,27 @@ def load_stock_folder(folder_path, max_files=None):
 
 
 @st.cache_data(show_spinner=False)
+def parse_dates(series):
+    """Parse a Date column. ISO dates (YYYY-MM-DD, as in the Kaggle files) are read
+    as year-month-day. Anything else falls back to day-first parsing.
+
+    Do not pass dayfirst=True for ISO strings: pandas then reads 1990-07-03 as
+    3 July 1990 -> 7 March 1990, and every date whose day is above 12 becomes NaT.
+    """
+    out = pd.to_datetime(series, format="%Y-%m-%d", errors="coerce")
+    rest = out.isna()
+    if rest.any():
+        out[rest] = pd.to_datetime(series[rest], dayfirst=True, errors="coerce")
+    return out
+
+
 def load_index_file(folder_path, filename):
     fpath = os.path.join(folder_path, filename)
     if not os.path.exists(fpath):
         return None
     df = pd.read_csv(fpath)
     df.columns = df.columns.str.strip()
-    df['Date'] = pd.to_datetime(df['Date'], dayfirst=True, errors='coerce')
+    df['Date'] = parse_dates(df['Date'])
     df = df.dropna(subset=['Date'])
     if 'Close' not in df.columns:
         for alt in ['Closing Index Value', 'CLOSE', 'close']:

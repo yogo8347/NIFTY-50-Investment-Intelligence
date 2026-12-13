@@ -136,7 +136,7 @@ st.session_state["index_path"] = index_path
 st.session_state["scrip_path"] = scrip_path
 
 # ── Load core data ─────────────────────────────────────────────────────────────
-from utils.data_loader import load_stock_folder, load_index_file
+from utils.data_loader import load_stock_folder, load_index_file, parse_dates
 
 @st.cache_data(show_spinner=False)
 def get_stocks(path: str):
@@ -171,7 +171,7 @@ def get_single_scrip(path: str, symbol: str):
         df.columns = df.columns.str.strip()
         if "Date" not in df.columns or "Close" not in df.columns:
             return None
-        df["Date"] = pd.to_datetime(df["Date"], dayfirst=True, errors="coerce")
+        df["Date"] = parse_dates(df["Date"])
         df = df.dropna(subset=["Date"])
         if "Series" in df.columns:
             df = df[df["Series"] == "EQ"]
