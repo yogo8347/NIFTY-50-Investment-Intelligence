@@ -18,3 +18,6 @@ Thumbs.db
 
 # Local datasets (download from Kaggle, see README)
 data/
+*.egg-info/
+build/
+dist/

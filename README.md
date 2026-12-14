@@ -210,6 +210,29 @@ What this means:
 * Predicting returns instead of price levels would remove the extrapolation failure, but a daily-direction edge is not
   something this feature set provides; do not expect one.
 
+## Use it from your terminal (`nifty50`)
+
+Install once, then use it like any command-line tool, or call it from scripts and other software (`--json`). It needs only pandas, numpy and scipy (no Streamlit).
+
+```bash
+pip install "nifty50-investment-intelligence[live] @ git+https://github.com/yogo8347/NIFTY-50-Investment-Intelligence"
+
+nifty50 fetch                                  # download the latest 5 years of the NIFTY 50 (Yahoo Finance, split-adjusted)
+nifty50 risk --top 10 --sort sharpe            # rank stocks by Sharpe, Sortino, drawdown, VaR, Calmar
+nifty50 stock reliance                         # price, 1m/3m/6m/1y return, 52-week range, risk
+nifty50 portfolio TCS INFY ITC SUNPHARMA       # optimised weights, plus a check on data the optimiser never saw
+nifty50 risk --json | jq '.rows[0]'            # machine-readable for any other tool
+nifty50 dashboard                              # the Streamlit app (from a repository checkout)
+```
+
+Prices are read from `$NIFTY50_DATA`, `./data/nifty50` or `~/.nifty50/data`, or pass `--data DIR` (any folder of CSVs with `Date` and `Close`, including the Kaggle files). Without the `[live]` extra you bring your own CSVs.
+
+Built to be honest rather than flashy:
+* **No price predictions.** The Stock Predictor above has no skill over "tomorrow = today", so the command-line tool does not offer one.
+* **Portfolio results come with a reality check.** Weights fitted on all history always look good; the command also fits on the first 70% and scores on the later 30% against equal weights, and says whether the optimised mix actually won. Weights are capped at 40% per stock by default.
+* **Stale or distorted data is called out.** It warns when the newest price is over a week old, and when a stock has one-day moves above 35% (unadjusted splits or bonus issues in the older Kaggle files, which overstate drawdown and volatility). Data from `nifty50 fetch` is split-adjusted.
+* Describes the past; not investment advice.
+
 ## License
 
 Released under the [MIT License](LICENSE).
