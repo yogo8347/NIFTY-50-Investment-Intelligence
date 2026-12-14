@@ -16,6 +16,30 @@ jobs:
       - name: Tests (portfolio maths, features, models, and the full app on synthetic data)
         run: python -m pytest -q tests
 
+  cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the package in a clean environment (no Streamlit) and run it
+        run: |
+          pip install .
+          nifty50 --version
+          python - <<'PY'
+          import numpy as np, pandas as pd, os
+          os.makedirs("d", exist_ok=True)
+          r = np.random.default_rng(0)
+          for s in ["AAA", "BBB", "CCC"]:
+              pd.DataFrame({"Date": pd.bdate_range("2018-01-01", periods=700).strftime("%Y-%m-%d"), "Symbol": s, "Series": "EQ",
+                            "Close": 100 * np.exp(np.cumsum(r.normal(0.0004, 0.012, 700)))}).to_csv(f"d/{s}.csv", index=False)
+          PY
+          nifty50 risk --data d --top 3
+          nifty50 portfolio AAA BBB CCC --data d --json | python -c "import sys,json; j=json.load(sys.stdin); assert abs(sum(j['weights'].values())-1)<1e-3"
+          nifty50 stock AAA --data d
+          ! nifty50 risk --data missing
+
   docker:
     runs-on: ubuntu-latest
     needs: pytest
